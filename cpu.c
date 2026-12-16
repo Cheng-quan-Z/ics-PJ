@@ -56,7 +56,7 @@ static int valid_regs(int icode, int rA, int rB)
     }
 }
 
-// 每个阶段通过 CPU 结构体中的暂存值传递数据。
+// 取指：从内存读出一条指令
 void fetch(CPU *cpu)
 {
     uint64_t byte0 = read_mem(cpu, cpu->pc, 1);
@@ -96,6 +96,7 @@ void fetch(CPU *cpu)
     cpu->valP = addr;
 }
 
+// 译码：读出要用的寄存器
 void decode(CPU *cpu)
 {
     int srcA = RNONE, srcB = RNONE;
@@ -123,6 +124,7 @@ void decode(CPU *cpu)
     cpu->valB = srcB == RNONE ? 0 : cpu->reg[srcB];
 }
 
+// 执行：计算
 void execute(CPU *cpu)
 {
     uint64_t a = cpu->valA, b = cpu->valB;
@@ -176,6 +178,7 @@ void execute(CPU *cpu)
     }
 }
 
+// 访存：读或写内存
 void memory_stage(CPU *cpu)
 {
     cpu->valM = 0;
@@ -197,6 +200,7 @@ void memory_stage(CPU *cpu)
     }
 }
 
+// 写回：结果存进寄存器
 void write_back(CPU *cpu)
 {
     int dstE = RNONE, dstM = RNONE;
@@ -225,6 +229,7 @@ void write_back(CPU *cpu)
     if (dstM != RNONE) cpu->reg[dstM] = cpu->valM;
 }
 
+// 更新 PC：决定下一条指令是谁
 void update_pc(CPU *cpu)
 {
     switch (cpu->icode) {
